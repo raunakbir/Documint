@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuMint — Free PDF Editor, Merger, Signer &amp; Converter</title>
+  <meta name="description" content="DocuMint is a fast, privacy-first PDF editor, merger, signer, and document converter. Edit text, add images, sign PDFs, and convert PDF to Word, PowerPoint, or images." />
+  <meta name="keywords" content="DocuMint, PDF editor, merge PDF, sign PDF, PDF to Word, PDF to PowerPoint, PDF to images, image to PDF, local PDF app" />
+  <meta property="og:title" content="DocuMint — Free PDF Editor, Merger, Signer &amp; Converter" />
+  <meta property="og:description" content="Edit, merge, sign, and convert PDFs to Word, PowerPoint, or images in seconds." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://documint.app/" />
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DocuMint",
+    "operatingSystem": "Web, Windows, Android, iOS, macOS",
+    "applicationCategory": "BusinessApplication",
+    "description": "Privacy-first PDF editor, merger, signer, and converter to Word, PowerPoint, and images.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="/static/logo.svg" alt="DocuMint Logo" class="w-10 h-10" />
+        <div>
+          <span class="text-xl font-bold tracking-tight text-emerald-700">DocuMint</span>
+          <p class="text-xs text-slate-500">Edit, Merge, Sign &amp; Convert PDFs</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="userBadge" class="text-sm text-slate-600 hidden"></span>
+        <button id="authBtn" onclick="toggleAuthModal()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">
+          Login / Register
+        </button>
+        <button id="logoutBtn" onclick="logout()" class="hidden px-3 py-2 rounded-lg border border-slate-300 text-sm hover:bg-slate-100">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto w-full px-4 py-8 flex-1">
+    <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-3">
+      <button onclick="switchTab('merge')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white" data-tab="merge">Merge PDF</button>
+      <button onclick="switchTab('edit')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="edit">Edit &amp; Sign PDF</button>
+      <button onclick="switchTab('topdf')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="topdf">Any File → PDF</button>
+      <button onclick="switchTab('convert')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="convert">PDF → Word / PPTX / Images</button>
+      <button onclick="switchTab('storage')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="storage">My Storage</button>
+    </div>
+
+    <!-- MERGE TAB -->
+    <section id="tab-merge" class="tab-panel bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-semibold mb-2">Merge Multiple PDFs</h2>
+      <p class="text-sm text-slate-500 mb-4">Select 2 or more PDF files to combine them into one.</p>
+      <input id="mergeFiles" type="file" multiple accept=".pdf" class="block w-full text-sm mb-4" />
+      <button onclick="runMerge()" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700">Merge PDFs</button>
+    </section>
+
+    <!-- EDIT & SIGN TAB -->
+    <section id="tab-edit" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+      <h2 class="text-lg font-semibold">Edit &amp; Sign PDF</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">PDF File</label>
+          <input id="editFile" type="file" accept=".pdf" class="block w-full text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Page Number (0-indexed)</label>
+          <input id="editPage" type="number" value="0" min="0" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Add Text</label>
+          <input id="editAddText" type="text" placeholder="Text to insert..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-sm font-medium mb-1">Find Text</label>
+            <input id="editFindText" type="text" placeholder="Old text" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Replace With</label>
+            <input id="editReplaceText" type="text" placeholder="New text" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Insert Image (Optional)</label>
+          <input id="editImage" type="file" accept="image/*" class="block w-full text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Draw Signature (Optional)</label>
+        <canvas id="sigCanvas" width="400" height="120" class="border border-slate-300 rounded-lg bg-slate-50 cursor-crosshair"></canvas>
+        <button type="button" onclick="clearSig()" class="mt-1 text-xs text-slate-500 underline">Clear Signature</button>
+      </div>
+      <button onclick="runEdit()" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700">Apply Edits &amp; Sign</button>
+    </section>
+
+    <!-- ANY TO PDF TAB -->
+    <section id="tab-topdf" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-semibold mb-2">Convert Any Image or Document to PDF</h2>
+      <p class="text-sm text-slate-500 mb-4">Supports PNG, JPG, WEBP, TXT, MD, SVG, EPUB, XPS.</p>
+      <input id="toPdfFile" type="file" class="block w-full text-sm mb-4" />
+      <button onclick="runToPdf()" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700">Convert to PDF</button>
+    </section>
+
+    <!-- PDF TO WORD/PPTX/IMAGES TAB -->
+    <section id="tab-convert" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+      <h2 class="text-lg font-semibold">Convert PDF to Word, PowerPoint, or Images</h2>
+      <input id="convertFile" type="file" accept=".pdf" class="block w-full text-sm" />
+      <div class="flex flex-wrap gap-3">
+        <button onclick="runConvert('pdf-to-word')" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">PDF → Word (.docx)</button>
+        <button onclick="runConvert('pdf-to-pptx')" class="px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700">PDF → PowerPoint (.pptx)</button>
+        <button onclick="runConvert('pdf-to-images')" class="px-4 py-2 rounded-lg bg-purple-600 text-white text-sm font-medium hover:bg-purple-700">PDF → Images (.zip)</button>
+      </div>
+    </section>
+
+    <!-- STORAGE TAB -->
+    <section id="tab-storage" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">My Saved Files</h2>
+        <button onclick="loadStorage()" class="text-sm text-emerald-600 underline">Refresh</button>
+      </div>
+      <div id="storageList" class="space-y-2 text-sm text-slate-600">Login to view your saved files.</div>
+    </section>
+
+    <!-- RESULT & KEEP/DELETE CARD -->
+    <div id="resultCard" class="hidden mt-6 bg-emerald-50 border border-emerald-200 p-6 rounded-2xl">
+      <h3 class="font-semibold text-emerald-900 mb-2">Your document is ready!</h3>
+      <p id="resultFilename" class="text-sm text-emerald-700 mb-4"></p>
+      <div class="flex flex-wrap gap-3">
+        <a id="downloadLink" href="#" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700">Download Document</a>
+        <button onclick="keepCurrentFile()" class="px-4 py-2.5 rounded-lg bg-white border border-emerald-600 text-emerald-700 font-medium hover:bg-emerald-100">Keep in Storage</button>
+        <button onclick="deleteCurrentFile()" class="px-4 py-2.5 rounded-lg bg-rose-600 text-white font-medium hover:bg-rose-700">Delete from Server</button>
+      </div>
+      <p id="storageStatus" class="text-xs text-slate-600 mt-2"></p>
+    </div>
+
+    <!-- PROMINENT DONATION TAB -->
+    <div id="donationCard" class="mt-8 bg-gradient-to-r from-amber-50 to-emerald-50 border-2 border-emerald-300 p-6 rounded-2xl shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white mb-2">Support DocuMint</span>
+          <h3 class="text-lg font-bold text-slate-900">Keep DocuMint Free &amp; Ad-Free</h3>
+          <p class="text-sm text-slate-600 mt-1">Donate directly via UPI or Bank Transfer:</p>
+          <div class="mt-3 text-sm space-y-1">
+            <p><strong>UPI ID:</strong> <code id="upiIdText" class="bg-white px-2 py-0.5 rounded border">loading...</code></p>
+            <p><strong>Bank Account:</strong> <span id="bankInfoText">loading...</span></p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <a id="upiPayLink" href="#" class="px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-center hover:bg-emerald-700 shadow">
+            Donate via UPI App
+          </a>
+          <button onclick="copyUpi()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-medium hover:bg-slate-100">
+            Copy UPI ID
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
+      <h3 class="text-lg font-bold mb-4">Login or Create Account</h3>
+      <input id="authEmail" type="email" placeholder="Email" class="w-full border rounded-lg px-3 py-2 text-sm mb-3" />
+      <input id="authPass" type="password" placeholder="Password (min 6 chars)" class="w-full border rounded-lg px-3 py-2 text-sm mb-4" />
+      <div class="flex gap-2">
+        <button onclick="submitAuth('login')" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium">Login</button>
+        <button onclick="submitAuth('register')" class="flex-1 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium">Register</button>
+      </div>
+      <button onclick="toggleAuthModal()" class="mt-3 w-full text-xs text-slate-500">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    let currentFileId = null;
+    let donationCfg = {};
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-emerald-600', 'text-white');
+        b.classList.add('bg-white', 'border', 'border-slate-200');
+      });
+      const active = document.querySelector(`[data-tab="${name}"]`);
+      active.classList.add('bg-emerald-600', 'text-white');
+      active.classList.remove('bg-white', 'border', 'border-slate-200');
+      if (name === 'storage') loadStorage();
+    }
+
+    // Signature Canvas
+    const canvas = document.getElementById('sigCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let hasSig = false;
+    canvas.addEventListener('mousedown', e => { drawing = true; hasSig = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+    canvas.addEventListener('mousemove', e => { if (drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } });
+    window.addEventListener('mouseup', () => { drawing = false; });
+    function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSig = false; }
+
+    function showResult(data) {
+      currentFileId = data.file_id;
+      document.getElementById('resultFilename').textContent = data.filename;
+      document.getElementById('downloadLink').href = `/api/download/${data.file_id}`;
+      document.getElementById('storageStatus').textContent = '';
+      document.getElementById('resultCard').classList.remove('hidden');
+    }
+
+    async function runMerge() {
+      const files = document.getElementById('mergeFiles').files;
+      if (files.length < 2) return alert('Select at least 2 PDFs.');
+      const fd = new FormData();
+      for (const f of files) fd.append('files', f);
+      const res = await fetch('/api/merge', { method: 'POST', body: fd });
+      if (!res.ok) return alert('Merge failed.');
+      showResult(await res.json());
+    }
+
+    async function runEdit() {
+      const file = document.getElementById('editFile').files[0];
+      if (!file) return alert('Select a PDF file.');
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('page_num', document.getElementById('editPage').value || 0);
+      fd.append('add_text', document.getElementById('editAddText').value);
+      fd.append('find_text', document.getElementById('editFindText').value);
+      fd.append('replace_text', document.getElementById('editReplaceText').value);
+      const img = document.getElementById('editImage').files[0];
+      if (img) fd.append('image', img);
+      if (hasSig) fd.append('signature_data_url', canvas.toDataURL('image/png'));
+      const res = await fetch('/api/edit', { method: 'POST', body: fd });
+      if (!res.ok) return alert('Edit failed.');
+      showResult(await res.json());
+    }
+
+    async function runToPdf() {
+      const file = document.getElementById('toPdfFile').files[0];
+      if (!file) return alert('Select a file.');
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/to-pdf', { method: 'POST', body: fd });
+      if (!res.ok) return alert('Conversion failed.');
+      showResult(await res.json());
+    }
+
+    async function runConvert(endpoint) {
+      const file = document.getElementById('convertFile').files[0];
+      if (!file) return alert('Select a PDF file.');
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch(`/api/${endpoint}`, { method: 'POST', body: fd });
+      if (!res.ok) return alert('Conversion failed.');
+      showResult(await res.json());
+    }
+
+    async function keepCurrentFile() {
+      if (!currentFileId) return;
+      await fetch(`/api/storage/keep/${currentFileId}`, { method: 'POST' });
+      document.getElementById('storageStatus').textContent = 'Saved to your storage.';
+    }
+
+    async function deleteCurrentFile() {
+      if (!currentFileId) return;
+      await fetch(`/api/storage/delete/${currentFileId}`, { method: 'DELETE' });
+      document.getElementById('storageStatus').textContent = 'Deleted from server.';
+      document.getElementById('downloadLink').removeAttribute('href');
+    }
+
+    async function loadStorage() {
+      const res = await fetch('/api/storage/list');
+      const data = await res.json();
+      const el = document.getElementById('storageList');
+      if (!data.files.length) { el.textContent = 'No saved files found (or not logged in).'; return; }
+      el.innerHTML = data.files.map(f => `
+        <div class="flex items-center justify-between p-2 border rounded-lg">
+          <span>${f.filename}</span>
+          <div class="flex gap-2">
+            <a href="/api/download/${f.id}" class="text-emerald-600 underline">Download</a>
+            <button onclick="fetch('/api/storage/delete/${f.id}', {method:'DELETE'}).then(loadStorage)" class="text-rose-600 underline">Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function toggleAuthModal() { document.getElementById('authModal').classList.toggle('hidden'); }
+    async function submitAuth(mode) {
+      const fd = new FormData();
+      fd.append('email', document.getElementById('authEmail').value);
+      fd.append('password', document.getElementById('authPass').value);
+      const res = await fetch(`/api/auth/${mode}`, { method: 'POST', body: fd });
+      if (!res.ok) return alert('Auth failed.');
+      toggleAuthModal();
+      checkMe();
+    }
+    async function logout() { await fetch('/api/auth/logout', { method: 'POST' }); checkMe(); }
+    async function checkMe() {
+      const res = await fetch('/api/auth/me');
+      const data = await res.json();
+      if (data.email) {
+        document.getElementById('userBadge').textContent = data.email;
+        document.getElementById('userBadge').classList.remove('hidden');
+        document.getElementById('authBtn').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('userBadge').classList.add('hidden');
+        document.getElementById('authBtn').classList.remove('hidden');
+        document.getElementById('logoutBtn').classList.add('hidden');
+      }
+    }
+
+    async function loadDonations() {
+      const res = await fetch('/api/config/donations');
+      donationCfg = await res.json();
+      document.getElementById('upiIdText').textContent = donationCfg.upi_id || 'your-upi@okaxis';
+      document.getElementById('bankInfoText').textContent = `${donationCfg.bank_name || ''} | A/C: ${donationCfg.account_number || ''} | IFSC: ${donationCfg.ifsc_code || ''}`;
+      document.getElementById('upiPayLink').href = `upi://pay?pa=${encodeURIComponent(donationCfg.upi_id || '')}&pn=${encodeURIComponent(donationCfg.upi_name || 'DocuMint')}&cu=INR`;
+    }
+    function copyUpi() {
+      navigator.clipboard.writeText(donationCfg.upi_id || '');
+      alert('UPI ID copied!');
+    }
+
+    checkMe();
+    loadDonations();
+  </script>
+</body>
+</html>

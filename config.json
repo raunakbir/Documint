@@ -1,0 +1,14 @@
+{
+  "app_name": "DocuMint",
+  "tagline": "Free Online & Local-First PDF Editor, Converter & Signer",
+  "domain": "https://documint.app",
+  "donations": {
+    "upi_id": "your-upi@okaxis",
+    "upi_name": "RaunakBir (DocuMint)",
+    "bank_account_name": "RaunakBir",
+    "bank_name": "Your Bank Name",
+    "account_number": "XXXXXXXXXXXX",
+    "ifsc_code": "XXXX0000000",
+    "enabled": true
+  }
+}
