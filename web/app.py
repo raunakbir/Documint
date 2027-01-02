@@ -287,6 +287,21 @@ async def download_file(file_id: str):
     return FileResponse(row[1], filename=row[0])
 
 
+APP_BUNDLES = {
+    "windows": ("DocuMint-Windows.zip", BASE_DIR / "static" / "downloads" / "DocuMint-Windows.zip"),
+    "android": ("DocuMint-Android.zip", BASE_DIR / "static" / "downloads" / "DocuMint-Android.zip"),
+    "macos": ("DocuMint-macOS.zip", BASE_DIR / "static" / "downloads" / "DocuMint-macOS.zip"),
+}
+
+
+@app.get("/api/apps/download/{platform}")
+async def download_app(platform: str):
+    entry = APP_BUNDLES.get(platform.lower())
+    if not entry or not entry[1].exists():
+        raise HTTPException(status_code=404, detail="App bundle not found.")
+    return FileResponse(entry[1], filename=entry[0])
+
+
 @app.post("/api/storage/keep/{file_id}")
 async def keep_file(file_id: str, user: Optional[str] = Depends(get_current_user)):
     with sqlite3.connect(DB_PATH) as conn:

@@ -53,6 +53,7 @@
       <button onclick="switchTab('topdf')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="topdf">Any File → PDF</button>
       <button onclick="switchTab('convert')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="convert">PDF → Word / PPTX / Images</button>
       <button onclick="switchTab('storage')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="storage">My Storage</button>
+      <button onclick="switchTab('apps')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white border border-slate-200" data-tab="apps">Download Apps</button>
     </div>
 
     <!-- MERGE TAB -->
@@ -130,6 +131,35 @@
       <div id="storageList" class="space-y-2 text-sm text-slate-600">Login to view your saved files.</div>
     </section>
 
+    <!-- APPS DOWNLOAD TAB -->
+    <section id="tab-apps" class="tab-panel hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h2 class="text-lg font-semibold mb-1">Download Local-First Apps</h2>
+      <p class="text-sm text-slate-600 mb-6">Run DocuMint 100% offline on your own device with zero server uploads.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="font-semibold text-slate-900 mb-1">Windows</h3>
+            <p class="text-xs text-slate-500 mb-4">Standalone Python/Tkinter desktop suite (`documint_desktop.py`).</p>
+          </div>
+          <a href="/api/apps/download/windows" class="inline-block text-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">Download for Windows</a>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="font-semibold text-slate-900 mb-1">Android</h3>
+            <p class="text-xs text-slate-500 mb-4">Offline Android Kotlin/Gradle project bundle.</p>
+          </div>
+          <a href="/api/apps/download/android" class="inline-block text-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">Download for Android</a>
+        </div>
+        <div class="border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="font-semibold text-slate-900 mb-1">macOS</h3>
+            <p class="text-xs text-slate-500 mb-4">SwiftUI macOS app package (`DocuMintApp.swift`).</p>
+          </div>
+          <a href="/api/apps/download/macos" class="inline-block text-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">Download for macOS</a>
+        </div>
+      </div>
+    </section>
+
     <!-- RESULT & KEEP/DELETE CARD -->
     <div id="resultCard" class="hidden mt-6 bg-emerald-50 border border-emerald-200 p-6 rounded-2xl">
       <h3 class="font-semibold text-emerald-900 mb-2">Your document is ready!</h3>
@@ -176,7 +206,8 @@
         <button onclick="submitAuth('login')" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium">Login</button>
         <button onclick="submitAuth('register')" class="flex-1 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium">Register</button>
       </div>
-      <button onclick="toggleAuthModal()" class="mt-3 w-full text-xs text-slate-500">Cancel</button>
+      <button onclick="skipAuth()" class="mt-3 w-full py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">Skip &amp; Continue as Guest</button>
+      <button onclick="toggleAuthModal()" class="mt-2 w-full text-xs text-slate-500">Cancel</button>
     </div>
   </div>
 
@@ -291,6 +322,11 @@
     }
 
     function toggleAuthModal() { document.getElementById('authModal').classList.toggle('hidden'); }
+    function skipAuth() {
+      toggleAuthModal();
+      document.getElementById('userBadge').textContent = 'Guest Mode';
+      document.getElementById('userBadge').classList.remove('hidden');
+    }
     async function submitAuth(mode) {
       const fd = new FormData();
       fd.append('email', document.getElementById('authEmail').value);
